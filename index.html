@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Somos Todos Um Só Time — Álbum de Figurinhas Mandū</title>
+<style>
+  :root{
+    --verde-escuro:#0d4f24;
+    --verde:#1b7a3d;
+    --verde-claro:#2e9e54;
+    --amarelo:#f5c518;
+    --amarelo-claro:#ffe27a;
+    --azul:#1c4e9e;
+    --azul-claro:#3a6fd8;
+    --branco:#ffffff;
+    --creme:#fdf8ec;
+    --cinza:#9aa3a0;
+    --cinza-claro:#d7ddd9;
+    --sombra:0 4px 14px rgba(0,0,0,.25);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    color:var(--branco);
+    background-color:var(--verde);
+    /* textura sutil de gramado: faixas verticais alternadas + ruído leve */
+    background-image:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 36px, rgba(0,0,0,.05) 36px 72px),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.03) 0 2px, transparent 2px 5px),
+      linear-gradient(160deg, var(--verde-claro), var(--verde) 55%, var(--verde-escuro));
+    background-attachment:fixed;
+    min-height:100%;
+    padding-bottom:74px; /* espaço pro rodapé fixo */
+  }
+  button{font-family:inherit;cursor:pointer;border:none;}
+  h1,h2,h3{line-height:1.2;}
+
+  /* ===== Botões ===== */
+  .btn{
+    display:block;width:100%;padding:14px 18px;border-radius:14px;
+    font-size:1.05rem;font-weight:700;box-shadow:var(--sombra);
+    transition:transform .12s ease, filter .12s ease;
+  }
+  .btn:active{transform:scale(.97);filter:brightness(.92);}
+  .btn-amarelo{background:linear-gradient(180deg,var(--amarelo-claro),var(--amarelo));color:#5a4500;}
+  .btn-azul{background:linear-gradient(180deg,var(--azul-claro),var(--azul));color:#fff;}
+  .btn-fantasma{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.45);box-shadow:none;}
+  .btn:disabled{opacity:.5;filter:grayscale(.4);cursor:not-allowed;}
+
+  /* ===== Telas ===== */
+  .tela{display:none;max-width:520px;margin:0 auto;padding:20px 16px 28px;}
+  .tela.ativa{display:block;}
+
+  /* ===== Capa ===== */
+  #tela-capa{text-align:center;padding-top:34px;}
+  .bola{font-size:3.2rem;line-height:1;margin-bottom:8px;animation:quica 2.4s ease-in-out infinite;}
+  @keyframes quica{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .titulo-capa{
+    font-size:2rem;font-weight:900;letter-spacing:.5px;text-transform:uppercase;
+    color:var(--amarelo);text-shadow:0 3px 0 rgba(0,0,0,.35);
+  }
+  .subtitulo-capa{font-size:1.05rem;margin-top:6px;opacity:.95;font-weight:600;}
+  .faixa{
+    margin:18px auto 0;width:120px;height:6px;border-radius:3px;
+    background:linear-gradient(90deg,var(--amarelo) 33%,var(--branco) 33% 66%,var(--azul-claro) 66%);
+  }
+  .cartao-progresso{
+    margin:26px 0 22px;background:rgba(0,0,0,.28);border-radius:16px;padding:16px;
+    border:1px solid rgba(255,255,255,.18);
+  }
+  .rotulo-progresso{font-size:.85rem;text-transform:uppercase;letter-spacing:1px;opacity:.85;font-weight:700;}
+  .num-progresso{font-size:1.7rem;font-weight:900;color:var(--amarelo);margin:4px 0 10px;}
+  .barra{height:14px;background:rgba(255,255,255,.18);border-radius:7px;overflow:hidden;}
+  .barra > div{
+    height:100%;width:0%;border-radius:7px;transition:width .6s ease;
+    background:linear-gradient(90deg,var(--amarelo),var(--amarelo-claro));
+  }
+  .pilha-botoes{display:flex;flex-direction:column;gap:12px;}
+  .aviso-packs{margin-top:14px;font-size:.85rem;opacity:.85;}
+
+  /* ===== Álbum ===== */
+  .topo-album{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .btn-voltar{
+    background:rgba(255,255,255,.16);color:#fff;border-radius:10px;
+    padding:8px 12px;font-size:1rem;font-weight:700;flex-shrink:0;
+  }
+  .titulo-album{font-size:1.15rem;font-weight:800;}
+  .mini-progresso{font-size:.8rem;opacity:.85;margin-bottom:10px;}
+  .abas{
+    display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .abas::-webkit-scrollbar{display:none;}
+  .aba{
+    flex-shrink:0;padding:8px 14px;border-radius:999px;font-size:.85rem;font-weight:700;
+    background:rgba(0,0,0,.25);color:#fff;border:1.5px solid rgba(255,255,255,.25);
+    white-space:nowrap;
+  }
+  .aba.ativa{background:var(--amarelo);color:#5a4500;border-color:var(--amarelo);}
+  .aba .cont{font-weight:600;opacity:.8;font-size:.75rem;}
+  .cabecalho-selecao{
+    display:flex;justify-content:space-between;align-items:baseline;
+    margin:10px 2px 12px;
+  }
+  .nome-selecao{font-size:1.25rem;font-weight:900;color:var(--amarelo);}
+  .conta-selecao{font-size:.85rem;font-weight:700;opacity:.9;}
+  .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  @media(min-width:430px){.grade{grid-template-columns:repeat(4,1fr);}}
+
+  /* ===== Figurinha (card) ===== */
+  .figurinha{
+    aspect-ratio:3/4.1;border-radius:6px;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;
+  }
+  /* borda serrilhada estilo selo (clip-path zigzag gerado via JS na regra .serrilha) */
+  .fig-obtida{
+    background:linear-gradient(170deg,var(--creme) 60%,#f3e8c8);
+    color:#23351f;box-shadow:0 3px 8px rgba(0,0,0,.3);
+    animation:colada .45s ease;
+  }
+  @keyframes colada{0%{transform:scale(1.25) rotate(4deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+  .fig-moldura{
+    flex:1;margin:7px 7px 3px;border-radius:4px;overflow:hidden;
+    border:2.5px solid var(--azul);background:linear-gradient(180deg,#cfe6ff,#9cc3ee);
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  .fig-moldura svg,.fig-moldura img{width:100%;height:100%;object-fit:cover;display:block;}
+  .fig-nome{
+    font-size:.62rem;font-weight:800;text-align:center;padding:1px 4px 0;
+    text-transform:uppercase;letter-spacing:.2px;color:var(--azul);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .fig-cargo{
+    font-size:.55rem;text-align:center;padding:0 4px 7px;color:#4a5a46;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .fig-numero{
+    position:absolute;top:9px;left:9px;background:var(--amarelo);color:#5a4500;
+    font-size:.55rem;font-weight:900;padding:1px 5px;border-radius:99px;z-index:2;
+  }
+  .fig-vazia{
+    background:rgba(0,0,0,.3);border:2px dashed rgba(255,255,255,.3);
+    align-items:center;justify-content:center;display:flex;flex-direction:column;gap:4px;
+    border-radius:6px;
+  }
+  .fig-vazia .silhueta{width:46%;opacity:.5;}
+  .fig-vazia .interroga{font-size:1.3rem;font-weight:900;color:rgba(255,255,255,.55);}
+  .fig-vazia .num-vazio{font-size:.6rem;font-weight:700;color:rgba(255,255,255,.45);}
+
+  /* ===== Modais ===== */
+  .veu{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);
+    z-index:50;align-items:center;justify-content:center;padding:16px;
+  }
+  .veu.ativa{display:flex;}
+  .modal{
+    background:var(--creme);color:#23351f;border-radius:18px;width:100%;max-width:420px;
+    padding:22px 18px;box-shadow:0 10px 40px rgba(0,0,0,.5);
+    max-height:88vh;overflow-y:auto;
+  }
+  .modal h3{color:var(--verde-escuro);font-size:1.15rem;margin-bottom:6px;}
+  .etiqueta-quiz{
+    display:inline-block;background:var(--azul);color:#fff;font-size:.7rem;font-weight:800;
+    text-transform:uppercase;letter-spacing:1px;padding:3px 10px;border-radius:99px;margin-bottom:10px;
+  }
+  .pergunta{font-size:1.05rem;font-weight:700;margin-bottom:14px;}
+  .alternativas{display:flex;flex-direction:column;gap:9px;}
+  .alternativa{
+    text-align:left;padding:12px 14px;border-radius:12px;font-size:.95rem;font-weight:600;
+    background:#fff;border:2px solid var(--cinza-claro);color:#23351f;
+    transition:border-color .15s, background .15s;
+  }
+  .alternativa:active{border-color:var(--azul);}
+  .alternativa.certa{background:#d9f2e0;border-color:var(--verde-claro);}
+  .alternativa.errada{background:#fde3e3;border-color:#d66;}
+  .msg-erro{
+    background:#fff6dd;border:1.5px solid var(--amarelo);border-radius:12px;
+    padding:12px 14px;font-size:.92rem;margin:6px 0 14px;color:#5a4500;
+  }
+  .modal .btn{margin-top:6px;}
+  .fechar-modal{
+    background:none;border:none;font-size:1rem;color:var(--cinza);
+    display:block;margin:10px auto 0;font-weight:600;text-decoration:underline;
+  }
+
+  /* ===== Animação do pack ===== */
+  #cena-pack{text-align:center;}
+  .envelope{
+    width:150px;height:200px;margin:8px auto 16px;position:relative;
+    perspective:600px;
+  }
+  .env-corpo{
+    position:absolute;inset:0;border-radius:10px;
+    background:linear-gradient(160deg,var(--azul-claro),var(--azul) 60%,#123a78);
+    box-shadow:var(--sombra);overflow:hidden;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;
+  }
+  .env-corpo::after{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(255,255,255,.06) 14px 28px);
+  }
+  .env-bola{font-size:2.6rem;}
+  .env-texto{font-size:.7rem;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--amarelo);}
+  .env-tampa{
+    position:absolute;left:0;right:0;top:0;height:46px;border-radius:10px 10px 0 0;
+    background:linear-gradient(180deg,var(--amarelo-claro),var(--amarelo));
+    transform-origin:top center;z-index:3;
+    /* recorte serrilhado embaixo da tampa = rasgo */
+    clip-path:polygon(0 0,100% 0,100% 78%,94% 100%,88% 80%,82% 100%,76% 82%,70% 100%,64% 80%,58% 100%,52% 82%,46% 100%,40% 80%,34% 100%,28% 82%,22% 100%,16% 80%,10% 100%,4% 82%,0 100%);
+  }
+  .rasgando .env-tampa{animation:rasga .9s ease forwards;}
+  @keyframes rasga{
+    0%{transform:rotateX(0) translateY(0);}
+    45%{transform:rotateX(-110deg);}
+    100%{transform:rotateX(-150deg) translateY(-30px);opacity:0;}
+  }
+  .reveladas{
+    display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 14px;min-height:120px;
+  }
+  .reveladas .figurinha{
+    width:86px;aspect-ratio:3/4.1;opacity:0;transform:rotateY(90deg) scale(.7);
+  }
+  .reveladas .figurinha.vira{animation:vira .5s ease forwards;}
+  @keyframes vira{
+    0%{opacity:0;transform:rotateY(90deg) scale(.7);}
+    100%{opacity:1;transform:rotateY(0) scale(1);}
+  }
+
+  /* ===== Celebração ===== */
+  #tela-celebracao{
+    display:none;position:fixed;inset:0;z-index:80;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,var(--verde-claro),var(--verde-escuro));padding:20px;
+    text-align:center;flex-direction:column;overflow:hidden;
+  }
+  #tela-celebracao.ativa{display:flex;}
+  .trofeu{font-size:4.5rem;animation:quica 1.8s ease-in-out infinite;}
+  .titulo-celebra{font-size:1.9rem;font-weight:900;color:var(--amarelo);text-transform:uppercase;margin:10px 0 6px;text-shadow:0 3px 0 rgba(0,0,0,.3);}
+  .data-celebra{
+    background:rgba(0,0,0,.3);border-radius:12px;padding:10px 18px;font-size:.95rem;
+    font-weight:700;margin:14px 0 10px;border:1px solid rgba(255,255,255,.25);
+  }
+  .texto-celebra{font-size:1rem;max-width:340px;line-height:1.45;margin-bottom:22px;}
+  .confete{
+    position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;z-index:1;
+    animation:cai linear forwards;
+  }
+  @keyframes cai{
+    0%{transform:translateY(-20px) rotate(0deg);}
+    100%{transform:translateY(110vh) rotate(720deg);}
+  }
+  #tela-celebracao > *{position:relative;z-index:2;}
+  #tela-celebracao .btn{max-width:300px;}
+
+  /* ===== Admin ===== */
+  #painel-admin .modal{max-width:460px;}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;}
+  .kpi{background:#fff;border-radius:12px;padding:12px;border:1.5px solid var(--cinza-claro);}
+  .kpi .valor{font-size:1.5rem;font-weight:900;color:var(--verde-escuro);}
+  .kpi .rotulo{font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--cinza);letter-spacing:.5px;}
+  .secao-admin{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--azul);margin:16px 0 8px;}
+  .linha-selecao{display:flex;align-items:center;gap:8px;font-size:.78rem;margin-bottom:5px;}
+  .linha-selecao .nome{width:108px;flex-shrink:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .linha-selecao .trilho{flex:1;height:9px;background:var(--cinza-claro);border-radius:5px;overflow:hidden;}
+  .linha-selecao .trilho div{height:100%;background:linear-gradient(90deg,var(--verde-claro),var(--verde));border-radius:5px;}
+  .linha-selecao .n{width:38px;text-align:right;font-weight:700;color:var(--verde-escuro);}
+  .tabela-ranking{width:100%;border-collapse:collapse;font-size:.82rem;}
+  .tabela-ranking th{
+    text-align:left;font-size:.68rem;text-transform:uppercase;color:var(--cinza);
+    padding:4px 6px;border-bottom:1.5px solid var(--cinza-claro);letter-spacing:.5px;
+  }
+  .tabela-ranking td{padding:7px 6px;border-bottom:1px solid #eee;}
+  .tabela-ranking .eu{background:#fff6dd;font-weight:800;}
+  .nota-admin{font-size:.72rem;color:var(--cinza);margin-top:8px;line-height:1.4;}
+  .botoes-admin{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+  .btn-perigo{background:#fde3e3;color:#a33;border:1.5px solid #d99;box-shadow:none;}
+
+  /* ===== Rodapé ===== */
+  #rodape{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:rgba(8,40,18,.92);backdrop-filter:blur(6px);
+    border-top:1px solid rgba(255,255,255,.15);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 16px;max-width:100%;
+  }
+  .demo-toggle{display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;}
+  .chave{
+    width:42px;height:24px;border-radius:99px;background:rgba(255,255,255,.25);
+    position:relative;transition:background .2s;flex-shrink:0;
+  }
+  .chave::after{
+    content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+    background:#fff;transition:left .2s;
+  }
+  .chave.ligada{background:var(--amarelo);}
+  .chave.ligada::after{left:21px;}
+  #btn-admin{
+    background:none;color:rgba(255,255,255,.5);font-size:.78rem;font-weight:600;
+    text-decoration:underline;padding:6px;
+  }
+  .selo-prototipo{font-size:.64rem;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1px;}
+
+  /* ===== Tela de acesso (protótipo restrito) ===== */
+  #tela-acesso{
+    display:none;position:fixed;inset:0;z-index:100;
+    background:linear-gradient(160deg,var(--verde-claro),var(--verde-escuro));
+    align-items:center;justify-content:center;padding:20px;
+  }
+  #tela-acesso.ativa{display:flex;}
+  .cartao-acesso{
+    background:var(--creme);color:#23351f;border-radius:18px;max-width:340px;width:100%;
+    padding:26px 20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5);
+  }
+  .cartao-acesso h2{color:var(--verde-escuro);font-size:1.2rem;margin:8px 0 4px;}
+  .cartao-acesso p{font-size:.85rem;color:#5a6a56;margin-bottom:16px;line-height:1.4;}
+  #campo-codigo{
+    width:100%;padding:13px;border-radius:12px;border:2px solid var(--cinza-claro);
+    font-size:1.1rem;text-align:center;letter-spacing:3px;text-transform:uppercase;
+    font-weight:800;color:var(--verde-escuro);outline:none;margin-bottom:12px;
+    font-family:inherit;
+  }
+  #campo-codigo:focus{border-color:var(--verde-claro);}
+  #erro-codigo{display:none;font-size:.8rem;color:#a33;font-weight:700;margin:-4px 0 10px;}
+
+  /* ===== Toast ===== */
+  #toast{
+    position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:rgba(0,0,0,.85);color:#fff;padding:10px 18px;border-radius:99px;
+    font-size:.85rem;font-weight:600;opacity:0;transition:all .25s;z-index:90;
+    pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
+  }
+  #toast.mostra{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- ============ TELA INICIAL (CAPA) ============ -->
+<section id="tela-capa" class="tela ativa">
+  <div class="bola">⚽</div>
+  <h1 class="titulo-capa">Somos Todos<br>Um Só Time</h1>
+  <p class="subtitulo-capa">Álbum de Figurinhas Mandū</p>
+  <div class="faixa"></div>
+
+  <div class="cartao-progresso">
+    <div class="rotulo-progresso">Seu progresso</div>
+    <div class="num-progresso"><span id="capa-obtidas">0</span>/<span id="capa-total">149</span> figurinhas</div>
+    <div class="barra"><div id="capa-barra"></div></div>
+  </div>
+
+  <div class="pilha-botoes">
+    <button class="btn btn-amarelo" id="btn-abrir-pack">🃏 Abrir pack</button>
+    <button class="btn btn-azul" id="btn-ver-album">📖 Ver álbum</button>
+  </div>
+  <p class="aviso-packs" id="aviso-packs"></p>
+</section>
+
+<!-- ============ ÁLBUM ============ -->
+<section id="tela-album" class="tela">
+  <div class="topo-album">
+    <button class="btn-voltar" id="btn-voltar-capa">← Capa</button>
+    <div>
+      <div class="titulo-album">Álbum de Figurinhas</div>
+      <div class="mini-progresso"><span id="album-obtidas">0</span>/<span id="album-total">149</span> coladas</div>
+    </div>
+  </div>
+  <nav class="abas" id="abas"></nav>
+  <div class="cabecalho-selecao">
+    <span class="nome-selecao" id="nome-selecao"></span>
+    <span class="conta-selecao" id="conta-selecao"></span>
+  </div>
+  <div class="grade" id="grade"></div>
+</section>
+
+<!-- ============ MODAL: PERGUNTA ============ -->
+<div class="veu" id="modal-pergunta">
+  <div class="modal">
+    <span class="etiqueta-quiz">⚽ Quiz Mandū</span>
+    <h3>Responda pra abrir o pack!</h3>
+    <div id="quiz-conteudo">
+      <p class="pergunta" id="quiz-pergunta"></p>
+      <div class="alternativas" id="quiz-alternativas"></div>
+    </div>
+    <div id="quiz-erro" style="display:none;">
+      <div class="msg-erro">
+        💛 Quase! Não foi dessa vez, mas tudo bem — esse conteúdo está na
+        <strong>Jornada Primeiros Passos</strong>. Vale dar uma espiada lá!
+      </div>
+      <button class="btn btn-azul" id="btn-tentar-de-novo">Tentar de novo</button>
+    </div>
+    <button class="fechar-modal" id="btn-fechar-quiz">Fechar</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: ABERTURA DO PACK ============ -->
+<div class="veu" id="modal-pack">
+  <div class="modal" id="cena-pack">
+    <h3 id="pack-titulo">Você acertou! 🎉</h3>
+    <div class="envelope" id="envelope">
+      <div class="env-tampa"></div>
+      <div class="env-corpo">
+        <div class="env-bola">⚽</div>
+        <div class="env-texto">Pack Mandū<br>5 figurinhas</div>
+      </div>
+    </div>
+    <div class="reveladas" id="reveladas" style="display:none;"></div>
+    <button class="btn btn-amarelo" id="btn-colar" style="display:none;">Colar no álbum ✨</button>
+  </div>
+</div>
+
+<!-- ============ TELA DE CELEBRAÇÃO ============ -->
+<div id="tela-celebracao">
+  <div class="trofeu">🏆</div>
+  <h2 class="titulo-celebra">Álbum completo!</h2>
+  <div class="data-celebra" id="data-conclusao"></div>
+  <p class="texto-celebra">
+    Parabéns! Você colou todas as 149 figurinhas.<br>
+    <strong>Sua posição no ranking será revelada no Fórum de 31/07.</strong> 🤫
+  </p>
+  <button class="btn btn-azul" id="btn-fechar-celebracao">Voltar ao álbum</button>
+</div>
+
+<!-- ============ PAINEL ADMIN ============ -->
+<div class="veu" id="painel-admin">
+  <div class="modal">
+    <h3>🔧 Painel Admin <span style="font-size:.7rem;color:var(--cinza);">(demonstração)</span></h3>
+
+    <div class="kpis">
+      <div class="kpi"><div class="valor" id="kpi-packs">0</div><div class="rotulo">Packs abertos</div></div>
+      <div class="kpi"><div class="valor" id="kpi-conclusao">0%</div><div class="rotulo">Álbum concluído</div></div>
+    </div>
+
+    <div class="secao-admin">Figurinhas por seleção</div>
+    <div id="admin-selecoes"></div>
+
+    <div class="secao-admin">Ranking de conclusão (oculto aos participantes)</div>
+    <table class="tabela-ranking">
+      <thead><tr><th>#</th><th>Participante</th><th>Concluiu em</th></tr></thead>
+      <tbody id="admin-ranking"></tbody>
+    </table>
+    <p class="nota-admin">⚠️ Regra da campanha: o ranking fica oculto e só será revelado no Fórum de 31/07. Esta visão é exclusiva da coordenação.</p>
+
+    <div class="botoes-admin">
+      <button class="btn btn-azul" id="btn-preencher">⚡ Preencher álbum (teste)</button>
+      <button class="btn btn-perigo" id="btn-reiniciar">🗑 Reiniciar demo (limpa tudo)</button>
+    </div>
+    <button class="fechar-modal" id="btn-fechar-admin">Fechar</button>
+  </div>
+</div>
+
+<!-- ============ TELA DE ACESSO (protótipo restrito) ============ -->
+<div id="tela-acesso">
+  <div class="cartao-acesso">
+    <div style="font-size:2.4rem;">⚽🔒</div>
+    <h2>Acesso restrito</h2>
+    <p>Este é um protótipo interno da Mandū.<br>Digite o código de acesso que você recebeu:</p>
+    <input id="campo-codigo" type="text" inputmode="text" autocomplete="off" maxlength="20" placeholder="CÓDIGO">
+    <div id="erro-codigo">Código incorreto. Tente de novo!</div>
+    <button class="btn btn-amarelo" id="btn-entrar">Entrar</button>
+  </div>
+</div>
+
+<!-- ============ RODAPÉ ============ -->
+<footer id="rodape">
+  <label class="demo-toggle" id="toggle-demo">
+    <span class="chave" id="chave-demo"></span>
+    <span>Modo demo<br><small style="opacity:.6;">(sem limite de packs)</small></span>
+  </label>
+  <span class="selo-prototipo">Protótipo</span>
+  <button id="btn-admin">Admin</button>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* ================================================================
+   CONFIG — ÚNICA FONTE DE DADOS DO ÁLBUM
+   Na fase final, troque APENAS este objeto pelos dados reais:
+   nome, cargo, genero ("m"/"f") e foto (URL da foto ou null).
+   Se foto = URL → exibe a foto; se foto = null → avatar genérico.
+   <!-- AJUSTAR: nomes reais das seleções e dos colaboradores -->
+   ================================================================ */
+const CONFIG = {
+  selecoes: [
+    { nome: "Agência", membros: [ // 11 figurinhas
+      {nome:"Ana Campos",cargo:"Analista de Projetos",genero:"f",foto:null},
+      {nome:"Bruno Tavares",cargo:"Designer",genero:"m",foto:null},
+      {nome:"Carla Menezes",cargo:"Coordenadora",genero:"f",foto:null},
+      {nome:"Diego Farias",cargo:"Analista de Mídias",genero:"m",foto:null},
+      {nome:"Elisa Prado",cargo:"Redatora",genero:"f",foto:null},
+      {nome:"Fábio Souto",cargo:"Videomaker",genero:"m",foto:null},
+      {nome:"Gabriela Lins",cargo:"Social Media",genero:"f",foto:null},
+      {nome:"Hugo Peixoto",cargo:"Diretor de Arte",genero:"m",foto:null},
+      {nome:"Iara Bastos",cargo:"Assistente",genero:"f",foto:null},
+      {nome:"João Quintela",cargo:"Estagiário",genero:"m",foto:null},
+      {nome:"Karen Mota",cargo:"Produtora",genero:"f",foto:null},
+    ]},
+    { nome: "Fontes Humanas", membros: [ // 11
+      {nome:"Lucas Andrade",cargo:"Analista de RH",genero:"m",foto:null},
+      {nome:"Marina Couto",cargo:"Coordenadora de RH",genero:"f",foto:null},
+      {nome:"Nelson Rocha",cargo:"Recrutador",genero:"m",foto:null},
+      {nome:"Olívia Santos",cargo:"Psicóloga",genero:"f",foto:null},
+      {nome:"Paulo Vieira",cargo:"Analista de DP",genero:"m",foto:null},
+      {nome:"Quésia Nunes",cargo:"Assistente de RH",genero:"f",foto:null},
+      {nome:"Rafael Brito",cargo:"Analista de T&D",genero:"m",foto:null},
+      {nome:"Sofia Lemos",cargo:"Business Partner",genero:"f",foto:null},
+      {nome:"Tiago Moraes",cargo:"Estagiário",genero:"m",foto:null},
+      {nome:"Úrsula Dias",cargo:"Analista de Clima",genero:"f",foto:null},
+      {nome:"Vitor Ramos",cargo:"Assistente de DP",genero:"m",foto:null},
+    ]},
+    { nome: "PACT", membros: [ // 11
+      {nome:"Alice Furtado",cargo:"Articuladora Social",genero:"f",foto:null},
+      {nome:"Bernardo Leal",cargo:"Educador Social",genero:"m",foto:null},
+      {nome:"Cecília Matos",cargo:"Coordenadora",genero:"f",foto:null},
+      {nome:"Daniel Aguiar",cargo:"Analista de Campo",genero:"m",foto:null},
+      {nome:"Eduarda Pires",cargo:"Assistente Social",genero:"f",foto:null},
+      {nome:"Felipe Sales",cargo:"Mobilizador",genero:"m",foto:null},
+      {nome:"Giovana Reis",cargo:"Pedagoga",genero:"f",foto:null},
+      {nome:"Henrique Melo",cargo:"Analista de Dados",genero:"m",foto:null},
+      {nome:"Isadora Cruz",cargo:"Facilitadora",genero:"f",foto:null},
+      {nome:"José Otávio",cargo:"Educador Social",genero:"m",foto:null},
+      {nome:"Lívia Barreto",cargo:"Assistente",genero:"f",foto:null},
+    ]},
+    { nome: "Seleção 4", membros: [ // 11  <!-- AJUSTAR nome real -->
+      {nome:"Mateus Cordeiro",cargo:"Analista Financeiro",genero:"m",foto:null},
+      {nome:"Natália Borges",cargo:"Coordenadora",genero:"f",foto:null},
+      {nome:"Otávio Lima",cargo:"Assistente Contábil",genero:"m",foto:null},
+      {nome:"Patrícia Veloso",cargo:"Analista Fiscal",genero:"f",foto:null},
+      {nome:"Renato Xavier",cargo:"Comprador",genero:"m",foto:null},
+      {nome:"Sabrina Telles",cargo:"Tesoureira",genero:"f",foto:null},
+      {nome:"Thiago Fontes",cargo:"Analista de Custos",genero:"m",foto:null},
+      {nome:"Valéria Pinto",cargo:"Assistente",genero:"f",foto:null},
+      {nome:"Wagner Solano",cargo:"Estagiário",genero:"m",foto:null},
+      {nome:"Ximena Duarte",cargo:"Analista Contábil",genero:"f",foto:null},
+      {nome:"Yuri Castelo",cargo:"Auxiliar",genero:"m",foto:null},
+    ]},
+    { nome: "Seleção 5", membros: [ // 11  <!-- AJUSTAR nome real -->
+      {nome:"Amanda Soares",cargo:"Desenvolvedora",genero:"f",foto:null},
+      {nome:"Breno Falcão",cargo:"Analista de TI",genero:"m",foto:null},
+      {nome:"Camila Torres",cargo:"Product Owner",genero:"f",foto:null},
+      {nome:"Davi Monteiro",cargo:"Suporte Técnico",genero:"m",foto:null},
+      {nome:"Érika Vilela",cargo:"UX Designer",genero:"f",foto:null},
+      {nome:"Fernando Goes",cargo:"Desenvolvedor",genero:"m",foto:null},
+      {nome:"Glória Macedo",cargo:"QA",genero:"f",foto:null},
+      {nome:"Heitor Sampaio",cargo:"DevOps",genero:"m",foto:null},
+      {nome:"Ingrid Paiva",cargo:"Analista de Dados",genero:"f",foto:null},
+      {nome:"Júlio Bandeira",cargo:"Estagiário",genero:"m",foto:null},
+      {nome:"Kelly Antunes",cargo:"Scrum Master",genero:"f",foto:null},
+    ]},
+    { nome: "Seleção 6", membros: [ // 11  <!-- AJUSTAR nome real -->
+      {nome:"Leandro Freitas",cargo:"Gestor de Parcerias",genero:"m",foto:null},
+      {nome:"Mônica Sabino",cargo:"Analista de Captação",genero:"f",foto:null},
+      {nome:"Nícolas Teles",cargo:"Articulador",genero:"m",foto:null},
+      {nome:"Odete Caldas",cargo:"Coordenadora",genero:"f",foto:null},
+      {nome:"Pedro Linhares",cargo:"Analista",genero:"m",foto:null},
+      {nome:"Quitéria Lopes",cargo:"Assistente",genero:"f",foto:null},
+      {nome:"Rodrigo Assis",cargo:"Consultor",genero:"m",foto:null},
+      {nome:"Silvana Rezende",cargo:"Analista de Editais",genero:"f",foto:null},
+      {nome:"Túlio Granja",cargo:"Estagiário",genero:"m",foto:null},
+      {nome:"Vanessa Cunha",cargo:"Relações Institucionais",genero:"f",foto:null},
+      {nome:"William Sarmento",cargo:"Analista",genero:"m",foto:null},
+    ]},
+    { nome: "Seleção 7", membros: [ // 11  <!-- AJUSTAR nome real -->
+      {nome:"Adriana Bicalho",cargo:"Educadora",genero:"f",foto:null},
+      {nome:"Bento Carvalho",cargo:"Instrutor",genero:"m",foto:null},
+      {nome:"Clarice Galvão",cargo:"Coordenadora Pedagógica",genero:"f",foto:null},
+      {nome:"Décio Amorim",cargo:"Professor",genero:"m",foto:null},
+      {nome:"Eliane Castro",cargo:"Orientadora",genero:"f",foto:null},
+      {nome:"Fabrício Neves",cargo:"Monitor",genero:"m",foto:null},
+      {nome:"Graziela Fontes",cargo:"Pedagoga",genero:"f",foto:null},
+      {nome:"Hélio Brandão",cargo:"Instrutor",genero:"m",foto:null},
+      {nome:"Ivone Salgado",cargo:"Assistente",genero:"f",foto:null},
+      {nome:"Jonas Medeiros",cargo:"Educador",genero:"m",foto:null},
+      {nome:"Luana Cardoso",cargo:"Estagiária",genero:"f",foto:null},
+    ]},
+    { nome: "Seleção 8", membros: [ // 11  <!-- AJUSTAR nome real -->
+      {nome:"Marcelo Pontes",cargo:"Analista de Logística",genero:"m",foto:null},
+      {nome:"Nara Wanderley",cargo:"Coordenadora",genero:"f",foto:null},
+      {nome:"Orlando Maia",cargo:"Motorista",genero:"m",foto:null},
+      {nome:"Priscila Dantas",cargo:"Assistente",genero:"f",foto:null},
+      {nome:"Quirino Lacerda",cargo:"Almoxarife",genero:"m",foto:null},
+      {nome:"Rosana Queiroz",cargo:"Analista",genero:"f",foto:null},
+      {nome:"Sérgio Toledo",cargo:"Supervisor",genero:"m",foto:null},
+      {nome:"Tatiane Murta",cargo:"Auxiliar",genero:"f",foto:null},
+      {nome:"Ubirajara Cota",cargo:"Técnico",genero:"m",foto:null},
+      {nome:"Verônica Sá",cargo:"Assistente",genero:"f",foto:null},
+      {nome:"Wesley Tolentino",cargo:"Estagiário",genero:"m",foto:null},
+    ]},
+    { nome: "Seleção 9", membros: [ // 11  <!-- AJUSTAR nome real -->
+      {nome:"Alessandra Vidal",cargo:"Advogada",genero:"f",foto:null},
+      {nome:"Bráulio Siqueira",cargo:"Analista Jurídico",genero:"m",foto:null},
+      {nome:"Cristina Lacerda",cargo:"Coordenadora",genero:"f",foto:null},
+      {nome:"Durval Espíndola",cargo:"Assistente",genero:"m",foto:null},
+      {nome:"Estela Drumond",cargo:"Analista de Compliance",genero:"f",foto:null},
+      {nome:"Flávio Rangel",cargo:"Estagiário",genero:"m",foto:null},
+      {nome:"Gisele Praxedes",cargo:"Analista LGPD",genero:"f",foto:null},
+      {nome:"Haroldo Bueno",cargo:"Consultor",genero:"m",foto:null},
+      {nome:"Iolanda Serra",cargo:"Secretária",genero:"f",foto:null},
+      {nome:"Jefferson Naves",cargo:"Analista",genero:"m",foto:null},
+      {nome:"Kátia Loureiro",cargo:"Assistente",genero:"f",foto:null},
+    ]},
+    { nome: "Seleção 10", membros: [ // 10  <!-- AJUSTAR nome real -->
+      {nome:"Laís Camargo",cargo:"Nutricionista",genero:"f",foto:null},
+      {nome:"Maurício Setúbal",cargo:"Cozinheiro",genero:"m",foto:null},
+      {nome:"Noemi Tanaka",cargo:"Coordenadora",genero:"f",foto:null},
+      {nome:"Osvaldo Pena",cargo:"Auxiliar de Cozinha",genero:"m",foto:null},
+      {nome:"Poliana Mesquita",cargo:"Assistente",genero:"f",foto:null},
+      {nome:"Raul Bittencourt",cargo:"Comprador",genero:"m",foto:null},
+      {nome:"Simone Aragão",cargo:"Merendeira",genero:"f",foto:null},
+      {nome:"Teodoro Vilas",cargo:"Auxiliar",genero:"m",foto:null},
+      {nome:"Vilma Sodré",cargo:"Cozinheira",genero:"f",foto:null},
+      {nome:"Washington Luz",cargo:"Estoquista",genero:"m",foto:null},
+    ]},
+    { nome: "Seleção 11", membros: [ // 10  <!-- AJUSTAR nome real -->
+      {nome:"Andréa Falabella",cargo:"Psicóloga",genero:"f",foto:null},
+      {nome:"Benício Aleixo",cargo:"Terapeuta Ocupacional",genero:"m",foto:null},
+      {nome:"Cíntia Marreiro",cargo:"Coordenadora",genero:"f",foto:null},
+      {nome:"Demétrio Cunha",cargo:"Assistente Social",genero:"m",foto:null},
+      {nome:"Elaine Furquim",cargo:"Fonoaudióloga",genero:"f",foto:null},
+      {nome:"Firmino Sousa",cargo:"Cuidador",genero:"m",foto:null},
+      {nome:"Geórgia Penido",cargo:"Enfermeira",genero:"f",foto:null},
+      {nome:"Horácio Valente",cargo:"Fisioterapeuta",genero:"m",foto:null},
+      {nome:"Irene Casagrande",cargo:"Auxiliar",genero:"f",foto:null},
+      {nome:"Jair Montenegro",cargo:"Educador Físico",genero:"m",foto:null},
+    ]},
+    { nome: "Seleção 12", membros: [ // 10  <!-- AJUSTAR nome real -->
+      {nome:"Kárita Beltrão",cargo:"Analista de Comunicação",genero:"f",foto:null},
+      {nome:"Lauro Figueira",cargo:"Jornalista",genero:"m",foto:null},
+      {nome:"Mirela Saldanha",cargo:"Coordenadora",genero:"f",foto:null},
+      {nome:"Norberto Gusmão",cargo:"Fotógrafo",genero:"m",foto:null},
+      {nome:"Ofélia Rabelo",cargo:"Assessora de Imprensa",genero:"f",foto:null},
+      {nome:"Plínio Saraiva",cargo:"Editor de Vídeo",genero:"m",foto:null},
+      {nome:"Regina Trindade",cargo:"Revisora",genero:"f",foto:null},
+      {nome:"Saulo Werneck",cargo:"Designer Gráfico",genero:"m",foto:null},
+      {nome:"Telma Junqueira",cargo:"Estagiária",genero:"f",foto:null},
+      {nome:"Valdir Espinosa",cargo:"Analista",genero:"m",foto:null},
+    ]},
+    { nome: "Seleção 13", membros: [ // 10  <!-- AJUSTAR nome real -->
+      {nome:"Aurora Cavalcanti",cargo:"Gerente de Projetos",genero:"f",foto:null},
+      {nome:"Belmiro Fontoura",cargo:"Analista PMO",genero:"m",foto:null},
+      {nome:"Conceição Arruda",cargo:"Coordenadora",genero:"f",foto:null},
+      {nome:"Donato Esteves",cargo:"Analista de Indicadores",genero:"m",foto:null},
+      {nome:"Eunice Travassos",cargo:"Assistente",genero:"f",foto:null},
+      {nome:"Floriano Sant'Ana",cargo:"Analista MEL",genero:"m",foto:null},
+      {nome:"Guiomar Peçanha",cargo:"Pesquisadora",genero:"f",foto:null},
+      {nome:"Honório Galindo",cargo:"Estagiário",genero:"m",foto:null},
+      {nome:"Ivete Camilo",cargo:"Analista",genero:"f",foto:null},
+      {nome:"Joaquim Varela",cargo:"Consultor",genero:"m",foto:null},
+    ]},
+    { nome: "Seleção 14", membros: [ // 10  <!-- AJUSTAR nome real -->
+      {nome:"Keila Mascarenhas",cargo:"Diretora Executiva",genero:"f",foto:null},
+      {nome:"Lourenço Brasil",cargo:"Diretor de Operações",genero:"m",foto:null},
+      {nome:"Madalena Quaresma",cargo:"Secretária Executiva",genero:"f",foto:null},
+      {nome:"Nestor Albuquerque",cargo:"Diretor Financeiro",genero:"m",foto:null},
+      {nome:"Olga Vasconcelos",cargo:"Conselheira",genero:"f",foto:null},
+      {nome:"Pacífico Ramalho",cargo:"Assessor",genero:"m",foto:null},
+      {nome:"Raimunda Severo",cargo:"Coordenadora Geral",genero:"f",foto:null},
+      {nome:"Severino Calheiros",cargo:"Assessor",genero:"m",foto:null},
+      {nome:"Teresinha Pacheco",cargo:"Analista",genero:"f",foto:null},
+      {nome:"Ulisses Bonfim",cargo:"Motorista Executivo",genero:"m",foto:null},
+    ]},
+  ]
+};
+
+/* ================================================================
+   BANCO DE PERGUNTAS  <!-- AJUSTAR: trocar pelas perguntas reais -->
+   Formato: pergunta, alternativas (4) e índice da correta (0 a 3).
+   ================================================================ */
+const PERGUNTAS = [
+  {p:"Quantas áreas (seleções) tem a Mandū neste álbum?", alts:["10","12","14","16"], certa:2}, // AJUSTAR
+  {p:"Qual destes é um valor da Mandū?", alts:["Competição acima de tudo","Colaboração","Sigilo","Individualismo"], certa:1}, // AJUSTAR
+  {p:"Em que mês acontece o Fórum em que o ranking será revelado?", alts:["Junho","Julho","Agosto","Setembro"], certa:1}, // AJUSTAR
+  {p:"Quantos colaboradores aparecem no álbum da campanha?", alts:["120","135","149","158"], certa:2}, // AJUSTAR
+  {p:"Qual é o nome da campanha interna de figurinhas?", alts:["Time Mandū","Somos Todos Um Só Time","Copa Mandū","Álbum dos Campeões"], certa:1}, // AJUSTAR
+  {p:"Onde fica o conteúdo de integração de novos colaboradores?", alts:["Jornada Primeiros Passos","Manual do Gestor","Mural da Copa","Pasta da Diretoria"], certa:0}, // AJUSTAR
+  {p:"Qual o principal foco de atuação da Mandū?", alts:["Inovação social","Mineração","Importação","Construção civil"], certa:0}, // AJUSTAR
+  {p:"Quantas figurinhas vêm em cada pack?", alts:["3","4","5","6"], certa:2}, // AJUSTAR
+  {p:"Quantos packs podem ser abertos por dia na campanha?", alts:["1","2","3","5"], certa:2}, // AJUSTAR
+  {p:"O ranking da campanha é divulgado durante o jogo?", alts:["Sim, em tempo real","Só pra liderança ver todo dia","Não — só no Fórum de 31/07","Toda sexta-feira"], certa:2}, // AJUSTAR
+];
+
+/* ================================================================
+   AVATARES — apenas 2 SVGs ilustrados (1 homem, 1 mulher),
+   reutilizados conforme o campo "genero". foto=URL substitui.
+   ================================================================ */
+const AVATAR_M = `
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><linearGradient id="fm" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#bfe0ff"/><stop offset="1" stop-color="#8fbce8"/>
+  </linearGradient></defs>
+  <rect width="100" height="100" fill="url(#fm)"/>
+  <!-- camisa -->
+  <path d="M18 100 Q18 74 50 74 Q82 74 82 100 Z" fill="#1c4e9e"/>
+  <path d="M40 78 L50 90 L60 78 L57 75 L50 82 L43 75 Z" fill="#f5c518"/>
+  <!-- pescoço -->
+  <rect x="43" y="62" width="14" height="14" rx="6" fill="#e8a87c"/>
+  <!-- cabeça -->
+  <ellipse cx="50" cy="44" rx="20" ry="22" fill="#f2b88a"/>
+  <!-- cabelo curto -->
+  <path d="M30 42 Q28 20 50 19 Q72 20 70 42 Q68 30 60 28 Q52 26 44 29 Q34 32 30 42 Z" fill="#4a3222"/>
+  <!-- orelhas -->
+  <circle cx="30" cy="46" r="4" fill="#e8a87c"/><circle cx="70" cy="46" r="4" fill="#e8a87c"/>
+  <!-- olhos -->
+  <circle cx="42" cy="45" r="2.6" fill="#2b2b2b"/><circle cx="58" cy="45" r="2.6" fill="#2b2b2b"/>
+  <circle cx="43" cy="44" r="0.9" fill="#fff"/><circle cx="59" cy="44" r="0.9" fill="#fff"/>
+  <!-- sobrancelhas -->
+  <path d="M37 39 Q42 36 47 39" stroke="#4a3222" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M53 39 Q58 36 63 39" stroke="#4a3222" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- nariz e sorriso -->
+  <path d="M50 48 Q48 53 51 54" stroke="#d99767" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M42 58 Q50 65 58 58" stroke="#a8643c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <!-- bochechas -->
+  <circle cx="36" cy="53" r="3.4" fill="#f0967a" opacity=".45"/><circle cx="64" cy="53" r="3.4" fill="#f0967a" opacity=".45"/>
+</svg>`;
+
+const AVATAR_F = `
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><linearGradient id="ff" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#f7cf86"/>
+  </linearGradient></defs>
+  <rect width="100" height="100" fill="url(#ff)"/>
+  <!-- cabelo (atrás) -->
+  <path d="M24 100 Q18 56 30 36 Q38 18 50 18 Q62 18 70 36 Q82 56 76 100 Z" fill="#5c3a1e"/>
+  <!-- camisa -->
+  <path d="M20 100 Q20 76 50 76 Q80 76 80 100 Z" fill="#2e9e54"/>
+  <path d="M40 80 L50 92 L60 80 L57 77 L50 84 L43 77 Z" fill="#f5c518"/>
+  <!-- pescoço -->
+  <rect x="43" y="62" width="14" height="14" rx="6" fill="#eab287"/>
+  <!-- cabeça -->
+  <ellipse cx="50" cy="44" rx="19" ry="21" fill="#f6c697"/>
+  <!-- franja -->
+  <path d="M31 44 Q29 22 50 20 Q71 22 69 44 Q66 32 57 30 Q60 36 56 38 Q50 28 40 33 Q33 36 31 44 Z" fill="#5c3a1e"/>
+  <!-- mechas laterais -->
+  <path d="M29 42 Q26 60 31 72 Q35 64 33 50 Z" fill="#5c3a1e"/>
+  <path d="M71 42 Q74 60 69 72 Q65 64 67 50 Z" fill="#5c3a1e"/>
+  <!-- brincos -->
+  <circle cx="31" cy="52" r="2" fill="#f5c518"/><circle cx="69" cy="52" r="2" fill="#f5c518"/>
+  <!-- olhos com cílios -->
+  <circle cx="42" cy="45" r="2.6" fill="#2b2b2b"/><circle cx="58" cy="45" r="2.6" fill="#2b2b2b"/>
+  <circle cx="43" cy="44" r="0.9" fill="#fff"/><circle cx="59" cy="44" r="0.9" fill="#fff"/>
+  <path d="M38 41 Q42 39 46 41" stroke="#2b2b2b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <path d="M54 41 Q58 39 62 41" stroke="#2b2b2b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <!-- nariz e sorriso -->
+  <path d="M50 48 Q48.5 52.5 51 53.5" stroke="#dd9c6b" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M43 58 Q50 64 57 58" stroke="#b5543b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <!-- bochechas -->
+  <circle cx="37" cy="53" r="3.2" fill="#f0967a" opacity=".5"/><circle cx="63" cy="53" r="3.2" fill="#f0967a" opacity=".5"/>
+</svg>`;
+
+const SILHUETA = `
+<svg class="silhueta" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <circle cx="50" cy="34" r="20" fill="rgba(255,255,255,.55)"/>
+  <path d="M14 96 Q14 62 50 62 Q86 62 86 96 Z" fill="rgba(255,255,255,.55)"/>
+</svg>`;
+
+/* ================================================================
+   RANKING SIMULADO (somente admin) — dados fictícios pré-carregados
+   ================================================================ */
+const RANKING_FICTICIO = [
+  {nome:"Mariana Lopes",   concluiu:"2026-07-12T09:14:00"},
+  {nome:"Carlos Eduardo",  concluiu:"2026-07-12T11:47:00"},
+  {nome:"Fernanda Aquino", concluiu:"2026-07-13T08:02:00"},
+  {nome:"Roberto Nogueira",concluiu:"2026-07-14T16:30:00"},
+  {nome:"Juliana Peixe",   concluiu:"2026-07-15T10:21:00"},
+];
+
+const FIGURINHAS_POR_PACK = 5;
+const LIMITE_PACKS_DIA = 3;
+const CHAVE_STORAGE = "mandu-album-prototipo-v1";
+
+/* ===== Estado + persistência ===== */
+const TOTAL = CONFIG.selecoes.reduce((s,sel)=>s+sel.membros.length,0);
+
+let estado = carregar();
+function estadoInicial(){
+  return {
+    obtidas: [],            // ids "sel-membro" já colados
+    packsAbertos: 0,        // total da sessão/campanha (KPI)
+    packsHoje: 0,
+    diaPacks: hojeStr(),
+    modoDemo: false,
+    conclusao: null         // ISO datetime da conclusão
+  };
+}
+function carregar(){
+  try{
+    const bruto = localStorage.getItem(CHAVE_STORAGE);
+    if(!bruto) return estadoInicial();
+    const e = Object.assign(estadoInicial(), JSON.parse(bruto));
+    if(e.diaPacks !== hojeStr()){ e.diaPacks = hojeStr(); e.packsHoje = 0; }
+    return e;
+  }catch(_){ return estadoInicial(); }
+}
+function salvar(){ localStorage.setItem(CHAVE_STORAGE, JSON.stringify(estado)); }
+function hojeStr(){ return new Date().toISOString().slice(0,10); }
+
+const obtidasSet = () => new Set(estado.obtidas);
+
+/* ===== Utilidades de DOM ===== */
+const $ = (id) => document.getElementById(id);
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("mostra");
+  clearTimeout(t._timer); t._timer = setTimeout(()=>t.classList.remove("mostra"), 2600);
+}
+
+/* Borda serrilhada: gera um clip-path zigzag e injeta como regra CSS */
+(function serrilha(){
+  const passos = 14, prof = 2.2, pts = [];
+  for(let i=0;i<=passos;i++){ pts.push(`${(i/passos*100).toFixed(2)}% ${i%2?prof:0}%`); }                 // topo
+  for(let i=1;i<=passos;i++){ pts.push(`${100-(i%2?prof:0)}% ${(i/passos*100).toFixed(2)}%`); }            // direita
+  for(let i=1;i<=passos;i++){ pts.push(`${(100-i/passos*100).toFixed(2)}% ${100-(i%2?prof:0)}%`); }        // base
+  for(let i=1;i<passos;i++){ pts.push(`${i%2?prof:0}% ${(100-i/passos*100).toFixed(2)}%`); }               // esquerda
+  const folha = document.createElement("style");
+  folha.textContent = `.fig-obtida{clip-path:polygon(${pts.join(",")});}`;
+  document.head.appendChild(folha);
+})();
+
+/* ===== Render: retrato (foto real se houver URL, senão avatar) ===== */
+function retratoHTML(membro){
+  if(membro.foto){
+    const nomeSeguro = membro.nome.replace(/"/g,"&quot;");
+    return `<img src="${membro.foto}" alt="${nomeSeguro}">`;
+  }
+  return membro.genero === "f" ? AVATAR_F : AVATAR_M;
+}
+
+function cardFigurinhaHTML(selIdx, memIdx, numero){
+  const m = CONFIG.selecoes[selIdx].membros[memIdx];
+  return `<div class="figurinha fig-obtida">
+    <span class="fig-numero">${numero}</span>
+    <div class="fig-moldura">${retratoHTML(m)}</div>
+    <div class="fig-nome">${m.nome}</div>
+    <div class="fig-cargo">${m.cargo}</div>
+  </div>`;
+}
+
+/* numeração global contínua das figurinhas (1..149) */
+const numeroGlobal = (()=> {
+  const mapa = {}; let n = 0;
+  CONFIG.selecoes.forEach((sel,si)=>sel.membros.forEach((_,mi)=>{ mapa[`${si}-${mi}`] = ++n; }));
+  return (id)=>mapa[id];
+})();
+
+/* ===== Navegação entre telas ===== */
+function mostrarTela(id){
+  document.querySelectorAll(".tela").forEach(t=>t.classList.remove("ativa"));
+  $(id).classList.add("ativa");
+  window.scrollTo(0,0);
+}
+
+/* ===== Capa ===== */
+function renderCapa(){
+  const n = estado.obtidas.length;
+  $("capa-obtidas").textContent = n;
+  $("capa-total").textContent = TOTAL;
+  $("capa-barra").style.width = (n/TOTAL*100).toFixed(1) + "%";
+  const restantes = Math.max(0, LIMITE_PACKS_DIA - estado.packsHoje);
+  $("aviso-packs").textContent = estado.modoDemo
+    ? "🔓 Modo demo ativo: packs ilimitados."
+    : `Packs disponíveis hoje: ${restantes} de ${LIMITE_PACKS_DIA}`;
+  $("btn-abrir-pack").disabled = !estado.modoDemo && restantes === 0 && n < TOTAL;
+  if(n >= TOTAL){ $("btn-abrir-pack").disabled = true; $("aviso-packs").textContent = "🏆 Álbum completo!"; }
+}
+
+/* ===== Álbum ===== */
+let selecaoAtual = 0;
+function renderAbas(){
+  const set = obtidasSet();
+  $("abas").innerHTML = CONFIG.selecoes.map((sel,si)=>{
+    const tem = sel.membros.filter((_,mi)=>set.has(`${si}-${mi}`)).length;
+    return `<button class="aba ${si===selecaoAtual?"ativa":""}" data-sel="${si}">
+      ${sel.nome} <span class="cont">${tem}/${sel.membros.length}</span></button>`;
+  }).join("");
+  $("abas").querySelectorAll(".aba").forEach(b=>{
+    b.onclick = ()=>{ selecaoAtual = +b.dataset.sel; renderAlbum(); };
+  });
+}
+function renderAlbum(){
+  const set = obtidasSet();
+  renderAbas();
+  const sel = CONFIG.selecoes[selecaoAtual];
+  const tem = sel.membros.filter((_,mi)=>set.has(`${selecaoAtual}-${mi}`)).length;
+  $("nome-selecao").textContent = sel.nome;
+  $("conta-selecao").textContent = `${tem}/${sel.membros.length}`;
+  $("album-obtidas").textContent = estado.obtidas.length;
+  $("album-total").textContent = TOTAL;
+  $("grade").innerHTML = sel.membros.map((m,mi)=>{
+    const id = `${selecaoAtual}-${mi}`, num = numeroGlobal(id);
+    if(set.has(id)) return cardFigurinhaHTML(selecaoAtual, mi, num);
+    return `<div class="figurinha fig-vazia">
+      ${SILHUETA}<span class="interroga">?</span><span class="num-vazio">#${num}</span>
+    </div>`;
+  }).join("");
+}
+
+/* ===== Quiz / Pack ===== */
+let perguntaAtual = null;
+let respondendo = false;
+
+function abrirPack(){
+  if(estado.obtidas.length >= TOTAL){ toast("Álbum já está completo! 🏆"); return; }
+  if(!estado.modoDemo && estado.packsHoje >= LIMITE_PACKS_DIA){
+    toast("Você já abriu seus 3 packs de hoje. Volte amanhã! ⏰"); return;
+  }
+  sortearPergunta();
+  $("modal-pergunta").classList.add("ativa");
+}
+function sortearPergunta(){
+  respondendo = false;
+  const anterior = perguntaAtual;
+  do{ perguntaAtual = PERGUNTAS[Math.floor(Math.random()*PERGUNTAS.length)]; }
+  while(PERGUNTAS.length > 1 && perguntaAtual === anterior);
+  $("quiz-conteudo").style.display = "";
+  $("quiz-erro").style.display = "none";
+  $("quiz-pergunta").textContent = perguntaAtual.p;
+  $("quiz-alternativas").innerHTML = perguntaAtual.alts.map((a,i)=>
+    `<button class="alternativa" data-i="${i}">${String.fromCharCode(65+i)}) ${a}</button>`).join("");
+  $("quiz-alternativas").querySelectorAll(".alternativa").forEach(b=>{
+    b.onclick = ()=>responder(+b.dataset.i, b);
+  });
+}
+function responder(i, botao){
+  if(respondendo) return; respondendo = true;
+  const certa = i === perguntaAtual.certa;
+  botao.classList.add(certa ? "certa" : "errada");
+  setTimeout(()=>{
+    if(certa){
+      $("modal-pergunta").classList.remove("ativa");
+      animarPack();
+    }else{
+      $("quiz-conteudo").style.display = "none";
+      $("quiz-erro").style.display = "";
+    }
+  }, 550);
+}
+
+function sortearNovas(qtd){
+  const set = obtidasSet();
+  const faltantes = [];
+  CONFIG.selecoes.forEach((sel,si)=>sel.membros.forEach((_,mi)=>{
+    const id = `${si}-${mi}`;
+    if(!set.has(id)) faltantes.push(id);
+  }));
+  // embaralha (Fisher-Yates) e tira só o que falta — nunca repete
+  for(let k=faltantes.length-1;k>0;k--){
+    const j = Math.floor(Math.random()*(k+1));
+    [faltantes[k],faltantes[j]] = [faltantes[j],faltantes[k]];
+  }
+  return faltantes.slice(0, qtd);
+}
+
+let novasDoPack = [];
+function animarPack(){
+  estado.packsAbertos++;
+  estado.packsHoje++;
+  novasDoPack = sortearNovas(FIGURINHAS_POR_PACK);
+  estado.obtidas.push(...novasDoPack);
+  salvar();
+
+  $("pack-titulo").textContent = "Você acertou! 🎉";
+  $("envelope").style.display = "";
+  $("envelope").classList.remove("rasgando");
+  $("reveladas").style.display = "none";
+  $("reveladas").innerHTML = "";
+  $("btn-colar").style.display = "none";
+  $("modal-pack").classList.add("ativa");
+
+  // 1) envelope rasga
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    $("envelope").classList.add("rasgando");
+  }));
+  // 2) figurinhas viram uma a uma
+  setTimeout(()=>{
+    $("envelope").style.display = "none";
+    $("pack-titulo").textContent = novasDoPack.length === FIGURINHAS_POR_PACK
+      ? "Suas 5 figurinhas novas!" : `Últimas ${novasDoPack.length} figurinhas!`;
+    const rev = $("reveladas");
+    rev.style.display = "";
+    rev.innerHTML = novasDoPack.map(id=>{
+      const [si,mi] = id.split("-").map(Number);
+      return cardFigurinhaHTML(si, mi, numeroGlobal(id));
+    }).join("");
+    rev.querySelectorAll(".figurinha").forEach((f,i)=>{
+      f.classList.remove("fig-obtida"); f.classList.add("fig-obtida"); // mantém serrilha
+      setTimeout(()=>f.classList.add("vira"), 250 + i*320);
+    });
+    setTimeout(()=>{ $("btn-colar").style.display = ""; }, 250 + novasDoPack.length*320);
+  }, 1000);
+}
+
+function colarNoAlbum(){
+  $("modal-pack").classList.remove("ativa");
+  renderTudo();
+  if(estado.obtidas.length >= TOTAL && !estado.conclusao){
+    estado.conclusao = new Date().toISOString();
+    salvar();
+    celebrar();
+  }else{
+    mostrarTela("tela-album");
+    // navega pra seleção da primeira figurinha nova
+    if(novasDoPack.length){ selecaoAtual = +novasDoPack[0].split("-")[0]; renderAlbum(); }
+    toast(`✨ ${novasDoPack.length} figurinha${novasDoPack.length>1?"s":""} colada${novasDoPack.length>1?"s":""} no álbum!`);
+  }
+}
+
+/* ===== Celebração ===== */
+function celebrar(){
+  const d = estado.conclusao ? new Date(estado.conclusao) : new Date();
+  $("data-conclusao").textContent = "🗓 Concluído em " +
+    d.toLocaleDateString("pt-BR", {day:"2-digit",month:"2-digit",year:"numeric"}) +
+    " às " + d.toLocaleTimeString("pt-BR", {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  $("tela-celebracao").classList.add("ativa");
+  soltarConfete();
+}
+function soltarConfete(){
+  const cores = ["#f5c518","#ffe27a","#3a6fd8","#2e9e54","#ffffff","#ff8c42"];
+  const alvo = $("tela-celebracao");
+  alvo.querySelectorAll(".confete").forEach(c=>c.remove());
+  for(let i=0;i<90;i++){
+    const c = document.createElement("div");
+    c.className = "confete";
+    c.style.left = Math.random()*100 + "vw";
+    c.style.background = cores[Math.floor(Math.random()*cores.length)];
+    c.style.animationDuration = (2.2 + Math.random()*2.4) + "s";
+    c.style.animationDelay = (Math.random()*1.6) + "s";
+    c.style.width = (6 + Math.random()*8) + "px";
+    c.style.height = (10 + Math.random()*10) + "px";
+    alvo.appendChild(c);
+  }
+}
+
+/* ===== Admin ===== */
+function renderAdmin(){
+  const n = estado.obtidas.length;
+  $("kpi-packs").textContent = estado.packsAbertos;
+  $("kpi-conclusao").textContent = (n/TOTAL*100).toFixed(0) + "%";
+
+  const set = obtidasSet();
+  $("admin-selecoes").innerHTML = CONFIG.selecoes.map((sel,si)=>{
+    const tem = sel.membros.filter((_,mi)=>set.has(`${si}-${mi}`)).length;
+    const pct = (tem/sel.membros.length*100).toFixed(0);
+    return `<div class="linha-selecao">
+      <span class="nome">${sel.nome}</span>
+      <span class="trilho"><div style="width:${pct}%"></div></span>
+      <span class="n">${tem}/${sel.membros.length}</span>
+    </div>`;
+  }).join("");
+
+  const linhas = RANKING_FICTICIO.map(r=>({nome:r.nome, quando:new Date(r.concluiu), eu:false}));
+  if(estado.conclusao) linhas.push({nome:"Você (usuário atual)", quando:new Date(estado.conclusao), eu:true});
+  linhas.sort((a,b)=>a.quando-b.quando);
+  let html = linhas.map((l,i)=>
+    `<tr class="${l.eu?"eu":""}"><td>${i+1}º</td><td>${l.nome}</td>
+     <td>${l.quando.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})} ${l.quando.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</td></tr>`
+  ).join("");
+  if(!estado.conclusao){
+    html += `<tr class="eu"><td>—</td><td>Você (usuário atual)</td><td>em andamento (${n}/${TOTAL})</td></tr>`;
+  }
+  $("admin-ranking").innerHTML = html;
+}
+
+function preencherAlbum(){
+  estado.obtidas = [];
+  CONFIG.selecoes.forEach((sel,si)=>sel.membros.forEach((_,mi)=>estado.obtidas.push(`${si}-${mi}`)));
+  if(!estado.conclusao) estado.conclusao = new Date().toISOString();
+  salvar();
+  renderTudo();
+  $("painel-admin").classList.remove("ativa");
+  celebrar();
+}
+function reiniciarDemo(){
+  localStorage.removeItem(CHAVE_STORAGE);
+  estado = estadoInicial();
+  salvar();
+  $("painel-admin").classList.remove("ativa");
+  $("tela-celebracao").classList.remove("ativa");
+  selecaoAtual = 0;
+  renderTudo();
+  mostrarTela("tela-capa");
+  toast("Demo reiniciada! 🔄");
+}
+
+/* ===== Render geral + eventos ===== */
+function renderTudo(){ renderCapa(); renderAlbum(); renderDemoToggle(); }
+function renderDemoToggle(){
+  $("chave-demo").classList.toggle("ligada", estado.modoDemo);
+}
+
+$("btn-abrir-pack").onclick = abrirPack;
+$("btn-ver-album").onclick = ()=>mostrarTela("tela-album");
+$("btn-voltar-capa").onclick = ()=>{ renderCapa(); mostrarTela("tela-capa"); };
+$("btn-tentar-de-novo").onclick = sortearPergunta;
+$("btn-fechar-quiz").onclick = ()=>$("modal-pergunta").classList.remove("ativa");
+$("btn-colar").onclick = colarNoAlbum;
+$("btn-fechar-celebracao").onclick = ()=>{
+  $("tela-celebracao").classList.remove("ativa");
+  renderTudo(); mostrarTela("tela-album");
+};
+$("btn-admin").onclick = ()=>{ renderAdmin(); $("painel-admin").classList.add("ativa"); };
+$("btn-fechar-admin").onclick = ()=>$("painel-admin").classList.remove("ativa");
+$("btn-preencher").onclick = preencherAlbum;
+$("btn-reiniciar").onclick = reiniciarDemo;
+$("toggle-demo").onclick = (e)=>{
+  e.preventDefault();
+  estado.modoDemo = !estado.modoDemo;
+  salvar(); renderDemoToggle(); renderCapa();
+  toast(estado.modoDemo ? "Modo demo LIGADO — packs ilimitados 🔓" : "Modo demo desligado 🔒");
+};
+
+/* ===== Acesso restrito ao protótipo =====
+   <!-- AJUSTAR: troque o código de acesso se quiser outro -->
+   Proteção leve (client-side): impede curiosos de ver o protótipo.
+   A versão final terá controle de acesso de verdade no servidor. */
+const CODIGO_ACESSO = "UMSOTIME";
+const CHAVE_ACESSO = "mandu-album-acesso-ok";
+function validarAcesso(){
+  const digitado = $("campo-codigo").value.trim().toUpperCase();
+  if(digitado === CODIGO_ACESSO){
+    localStorage.setItem(CHAVE_ACESSO, "1");
+    $("tela-acesso").classList.remove("ativa");
+  }else{
+    $("erro-codigo").style.display = "block";
+    $("campo-codigo").value = "";
+    $("campo-codigo").focus();
+  }
+}
+$("btn-entrar").onclick = validarAcesso;
+$("campo-codigo").addEventListener("keydown", e=>{ if(e.key==="Enter") validarAcesso(); });
+if(localStorage.getItem(CHAVE_ACESSO) !== "1"){
+  $("tela-acesso").classList.add("ativa");
+}
+
+/* sanity check: total deve bater com a campanha */
+if(TOTAL !== 149) console.warn(`Atenção: CONFIG tem ${TOTAL} figurinhas (esperado: 149).`);
+
+renderTudo();
+</script>
+</body>
+</html>
